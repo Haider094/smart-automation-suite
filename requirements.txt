@@ -1,0 +1,25 @@
+# Core testing
+pytest==8.3.4
+pytest-html==4.1.1
+pytest-cov==6.0.0
+
+# API testing
+requests==2.32.3
+jsonschema==4.23.0
+
+# Web UI automation
+selenium==4.27.1
+webdriver-manager==4.0.2
+
+# Robot Framework + libraries
+robotframework==7.2
+robotframework-seleniumlibrary==6.8.0  # 6.7.1 does not support Python 3.14+
+robotframework-requests==0.9.7
+# rpaframework: not compatible with Python 3.14 (requires pywin32<307)
+
+# AI test generation
+anthropic==0.40.0
+
+# Reporting & utilities
+Faker==33.1.0
+python-dotenv==1.0.1

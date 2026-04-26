@@ -1,0 +1,107 @@
+name: Smart Automation Suite — CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ------------------------------------------------------------------ #
+  # Job 1: API & RPA tests (no browser needed)                          #
+  # ------------------------------------------------------------------ #
+  api-and-rpa-tests:
+    name: API + RPA Tests (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run API tests
+        run: |
+          pytest tests/api/ -v \
+            --html=reports/api_report.html \
+            --self-contained-html \
+            --tb=short
+
+      - name: Run RPA workflow tests
+        run: |
+          pytest tests/rpa/ -v \
+            --html=reports/rpa_report.html \
+            --self-contained-html \
+            --tb=short
+
+      - name: Run Robot Framework API suite
+        run: |
+          robot \
+            --outputdir reports/robot_api \
+            --log robot_api_log.html \
+            --report robot_api_report.html \
+            robot/api/api_tests.robot
+
+      - name: Run Robot Framework RPA suite
+        run: |
+          robot \
+            --outputdir reports/robot_rpa \
+            --log robot_rpa_log.html \
+            --report robot_rpa_report.html \
+            robot/rpa/rpa_tasks.robot
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-api-rpa
+          path: |
+            reports/
+          retention-days: 14
+
+  # ------------------------------------------------------------------ #
+  # Job 2: Web UI tests (headless Chrome)                               #
+  # ------------------------------------------------------------------ #
+  web-tests:
+    name: Web UI Tests (Selenium)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run Web UI tests
+        run: |
+          pytest tests/web/ -v \
+            --html=reports/web_report.html \
+            --self-contained-html \
+            --tb=short
+        env:
+          WEB_BASE_URL: https://books.toscrape.com
+
+      - name: Upload web test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-web
+          path: reports/web_report.html
+          retention-days: 14
