@@ -86,6 +86,3 @@ GitHub Actions runs on every push — installs dependencies, runs all suites, an
 - Robot Framework, SeleniumLibrary
 - Anthropic Claude API, Faker, pytest-html
 
-## License
-
-MIT
